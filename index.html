@@ -52,6 +52,18 @@
     #smig-calc .sm-fix .sm-chip{min-width:80px;padding:8px}
     #smig-calc button.sm-btn{border:0;cursor:pointer;font-family:inherit}
     #smig-calc .sm-added{font-size:13px;color:#2f6b4f;text-align:center;margin-top:8px;min-height:18px}
+    #smig-calc .sm-sl{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+    #smig-calc .sm-sl-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:15px;color:var(--wood-dark)}
+    #smig-calc .sm-sl-x{border:0;background:none;color:#b3261e;font-size:13px;cursor:pointer;font-family:inherit;padding:4px}
+    #smig-calc .sm-sl-g{display:grid;grid-template-columns:1fr 1fr 84px;gap:8px}
+    #smig-calc .sm-sl-g .sm-label{font-size:12px;font-weight:600;margin-bottom:4px;color:var(--muted)}
+    #smig-calc .sm-sl-g input[type=number]{height:44px;font-size:16px;padding:0 34px 0 10px}
+    #smig-calc .sm-sl-g .sm-unit{right:10px;font-size:13px}
+    #smig-calc .sm-sl-scr{grid-column:1 / span 2}
+    #smig-calc .sm-sl-sum{margin-top:8px;font-size:14px;color:var(--muted);line-height:1.45}
+    #smig-calc .sm-sl-sum b{color:var(--wood-dark)}
+    #smig-calc .sm-sl-err{color:#b3261e;font-size:13px}
+    #smig-calc .sm-addsl{width:100%;border:1px dashed var(--wood);background:transparent;color:var(--wood-dark);border-radius:12px;padding:12px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
     #smig-calc .sm-tabsel{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
     #smig-calc [data-panel]{display:none}
     #smig-calc #sm-t-sill:checked ~ [data-panel=sill],#smig-calc #sm-t-furn:checked ~ [data-panel=furn],#smig-calc #sm-t-slope:checked ~ [data-panel=slope]{display:block}
@@ -67,15 +79,10 @@
     <h3>Рассчитайте подоконник</h3>
     <p class="sm-sub">Предварительная стоимость из массива дерева</p>
 
-    <div class="sm-row">
-      <div class="sm-field">
-        <label class="sm-label" for="sm-len">Длина</label>
-        <div class="sm-input"><input id="sm-len" type="number" inputmode="decimal" min="0" placeholder="например, 150"><span class="sm-unit">см</span></div>
-      </div>
-      <div class="sm-field">
-        <label class="sm-label" for="sm-dep">Глубина</label>
-        <div class="sm-input"><input id="sm-dep" type="number" inputmode="decimal" min="0" placeholder="например, 40"><span class="sm-unit">см</span></div>
-      </div>
+    <div class="sm-field">
+      <span class="sm-label">Подоконники</span>
+      <div data-sills></div>
+      <button type="button" class="sm-addsl" data-addsl>+ Ещё подоконник</button>
     </div>
     <div class="sm-hint" data-joint-hint style="display:none;margin:-8px 0 16px">Подоконник длиннее 4 м делаем из двух частей с соединением шип-паз</div>
 
@@ -103,18 +110,12 @@
         <span class="sm-label">Вид экрана</span>
         <div class="sm-chips" data-group="screen"></div>
       </div>
-      <div class="sm-field">
-        <label class="sm-label" for="sm-h">Высота от пола до подоконника</label>
-        <div class="sm-input"><input id="sm-h" type="number" inputmode="decimal" min="0" placeholder="например, 80"><span class="sm-unit">см</span></div>
-        <div class="sm-hint">Экран закрывает всё пространство под подоконником — по всей высоте и длине</div>
-      </div>
+      <div class="sm-hint" style="margin:-8px 0 16px">Высоту экрана (от пола до подоконника) укажите у каждого подоконника выше</div>
     </div>
 
     <div class="sm-result">
-      <div class="sm-line"><span>Подоконник</span><span data-out="sill">—</span></div>
-      <div class="sm-line" data-joint-line style="display:none"><span>Соединение шип-паз</span><span data-out="joint">—</span></div>
-      <div class="sm-line" data-screen-line style="display:none"><span>Экран</span><span data-out="screen">—</span></div>
-      <div class="sm-total"><span>Итого, примерно</span><b data-out="total">—</b></div>
+      <div data-sill-lines></div>
+      <div class="sm-total"><span>Итого за все</span><b data-out="total">—</b></div>
       <div class="sm-err" data-err></div>
       <div class="sm-fix">
         <div class="sm-fix-t">В смету (фикс, ₽)</div>
@@ -292,46 +293,74 @@
     function inRange(v, r){ return v >= r[0] && v <= r[1]; }
 
     var screenCb = $('#sm-screen');
+    var slBox = $('[data-sills]'), slN = 0;
+    function slField(k, label, unit, ph, extra){
+      return '<div class="sm-field'+(extra||'')+'" style="margin:0"><label class="sm-label">'+label+'</label><div class="sm-input"><input type="number" inputmode="decimal" min="0" data-k="'+k+'" placeholder="'+ph+'"'+(k==='qty'?' value="1"':'')+'><span class="sm-unit">'+unit+'</span></div></div>';
+    }
+    function addSill(){
+      slN++;
+      var d = document.createElement('div'); d.className = 'sm-sl'; d.setAttribute('data-sl','');
+      d.innerHTML = '<div class="sm-sl-h"><b data-slt></b><button type="button" class="sm-sl-x" data-slx>Удалить</button></div>'
+        + '<div class="sm-sl-g">' + slField('len','Длина','см','150') + slField('dep','Глубина','см','40') + slField('qty','Кол-во','шт','1')
+        + slField('h','Высота экрана','см','80',' sm-sl-scr') + '</div><div class="sm-sl-sum" data-sls></div>';
+      d.querySelector('[data-slx]').onclick = function(){ d.parentNode.removeChild(d); calc(); };
+      [].forEach.call(d.querySelectorAll('input'), function(i){ i.addEventListener('input', calc); });
+      slBox.appendChild(d); calc();
+      return d;
+    }
+    $('[data-addsl]').onclick = function(){ var d = addSill(); var i = d.querySelector('[data-k=len]'); try{ i.focus(); }catch(e){} };
+
     screenCb.onchange = function(){
       $('[data-screen-block]').style.display = screenCb.checked ? '' : 'none';
-      $('[data-screen-line]').style.display = screenCb.checked ? '' : 'none';
       calc();
     };
 
+    function v(el, k){ var x = parseFloat(String(el.querySelector('[data-k='+k+']').value).replace(',','.')); return isFinite(x) && x>0 ? x : 0; }
     function calc(){
-      var L = Math.ceil(num('#sm-len')/10)*10/100, D = Math.ceil(num('#sm-dep')/10)*10/100, H = Math.ceil(num('#sm-h')/10)*10/100; // длина, глубина и высота экрана — кратно 10 см вверх (Игорь)
-      var lim = CONFIG.limits, msgs = [];
-      if(L && !inRange(L*100, lim.len)) msgs.push('Длина — от '+lim.len[0]+' до '+lim.len[1]+' см');
-      if(D && !inRange(D*100, lim.dep)) msgs.push('Глубина — от '+lim.dep[0]+' до '+lim.dep[1]+' см');
-      if(screenCb.checked && H && !inRange(H*100, lim.h)) msgs.push('Высота — от '+lim.h[0]+' до '+lim.h[1]+' см');
-      var err = $('[data-err]'); err.textContent = msgs.join('. '); err.style.display = msgs.length ? 'block' : 'none';
-
-      var parts = L > CONFIG.maxPiece ? 2 : 1, piece = L / parts;
-      var joint = parts > 1 ? CONFIG.jointPrice : 0;
-      $('[data-joint-hint]').style.display = parts > 1 ? '' : 'none';
-      $('[data-joint-line]').style.display = parts > 1 ? '' : 'none';
-
-      var sill = 0, screen = 0;
-      if(L && D){
-        var a = L * D;
-        sill = round(a * priceM2(state.thick, piece) * CONFIG.materialMarkup + a * CONFIG.sillWorkPerM2);
-      }
-      if(screenCb.checked && L && H){
-        var sa = L * H, st = CONFIG.screenTypes.filter(function(x){ return x.id===state.screen; })[0];
-        screen = round(sa * priceM2(CONFIG.screenThickness, Math.min(piece, CONFIG.maxPiece)) * CONFIG.materialMarkup + sa * st.work);
-      }
-      $('[data-out=sill]').textContent = sill ? fmt(sill) : '—';
-      $('[data-out=joint]').textContent = fmt(joint);
-      $('[data-out=screen]').textContent = screen ? fmt(screen) : '—';
-      $('[data-out=total]').textContent = (sill && !msgs.length) ? fmt(sill + joint + screen) : '—';
+      var lim = CONFIG.limits, rows = [], allMsgs = [], anyJoint = false, total = 0, lines = '';
+      var st = CONFIG.screenTypes.filter(function(x){ return x.id===state.screen; })[0];
+      [].forEach.call(slBox.querySelectorAll('[data-sl]'), function(el, idx){
+        var n = idx+1;
+        el.querySelector('[data-slt]').textContent = 'Подоконник ' + n;
+        el.querySelector('[data-slx]').style.display = slBox.children.length > 1 ? '' : 'none';
+        el.querySelector('.sm-sl-scr').style.display = screenCb.checked ? '' : 'none';
+        var lenCm = v(el,'len'), depCm = v(el,'dep'), hCm = v(el,'h'), qty = Math.max(1, Math.round(v(el,'qty')) || 1);
+        var L = Math.ceil(lenCm/10)*10/100, D = Math.ceil(depCm/10)*10/100, H = Math.ceil(hCm/10)*10/100; // кратно 10 см вверх
+        var msgs = [];
+        if(L && !inRange(L*100, lim.len)) msgs.push('длина — от '+lim.len[0]+' до '+lim.len[1]+' см');
+        if(D && !inRange(D*100, lim.dep)) msgs.push('глубина — от '+lim.dep[0]+' до '+lim.dep[1]+' см');
+        if(screenCb.checked && H && !inRange(H*100, lim.h)) msgs.push('высота экрана — от '+lim.h[0]+' до '+lim.h[1]+' см');
+        var parts = L > CONFIG.maxPiece ? 2 : 1, piece = L / parts, joint = parts > 1 ? CONFIG.jointPrice : 0;
+        if (parts > 1) anyJoint = true;
+        var sill = 0, screen = 0;
+        if(L && D){ var a = L*D; sill = round(a * priceM2(state.thick, piece) * CONFIG.materialMarkup + a * CONFIG.sillWorkPerM2); }
+        if(screenCb.checked && L && H){ var sa = L*H; screen = round(sa * priceM2(CONFIG.screenThickness, Math.min(piece, CONFIG.maxPiece)) * CONFIG.materialMarkup + sa * st.work); }
+        var one = sill ? sill + joint + screen : 0, sum = one * qty;
+        var out = el.querySelector('[data-sls]');
+        if (msgs.length){ out.innerHTML = '<span class="sm-sl-err">Проверьте: '+msgs.join(', ')+'</span>'; allMsgs.push('Подоконник '+n+': '+msgs.join(', ')); }
+        else if (!sill){ out.textContent = 'Введите длину и глубину'; }
+        else {
+          var parts2 = ['подоконник '+fmt(sill)];
+          if (joint) parts2.push('шип-паз '+fmt(joint));
+          if (screen) parts2.push('экран '+fmt(screen));
+          else if (screenCb.checked) parts2.push('экран — укажите высоту');
+          out.innerHTML = parts2.join(' + ') + (qty>1 ? '<br>За 1 шт: <b>'+fmt(one)+'</b> × '+qty+' шт = <b>'+fmt(sum)+'</b>' : '<br>Стоимость: <b>'+fmt(one)+'</b>');
+          total += sum;
+          lines += '<div class="sm-line"><span>Подоконник '+n+' ('+Math.round(lenCm)+'×'+Math.round(depCm)+(qty>1?', '+qty+' шт':'')+')</span><span>'+fmt(sum)+'</span></div>';
+          rows.push({ len:lenCm, dep:depCm, h:hCm, qty:qty, sill:sill, joint:joint, screen:screen, hasScreen: screenCb.checked && !!screen });
+        }
+      });
+      $('[data-joint-hint]').style.display = anyJoint ? '' : 'none';
+      $('[data-sill-lines]').innerHTML = lines;
+      var err = $('[data-err]'); err.textContent = allMsgs.join('. '); err.style.display = allMsgs.length ? 'block' : 'none';
+      $('[data-out=total]').textContent = (total && !allMsgs.length) ? fmt(total) : '—';
       $('[data-screen-fix]').style.display = screenCb.checked ? '' : 'none';
       window.SMIG = window.SMIG || {};
-      window.SMIG.sill = { ok: !!sill && !msgs.length, len: num('#sm-len'), dep: num('#sm-dep'), h: num('#sm-h'), mat: state.mat, matName: CONFIG.prices[state.mat].name,
-        type: state.type, thick: state.thick, sill: sill, joint: joint, hasScreen: screenCb.checked && !!screen, screen: screen, screenType: state.screen };
+      window.SMIG.sill = { ok: rows.length > 0 && !allMsgs.length, items: rows, mat: state.mat, matName: CONFIG.prices[state.mat].name,
+        type: state.type, thick: state.thick, screenType: state.screen };
     }
 
-    ['#sm-len','#sm-dep','#sm-h'].forEach(function(id){ $(id).addEventListener('input', calc); });
-    paint(); calc();
+    paint(); addSill();
   })();
   </script>
   <script>
@@ -641,13 +670,16 @@ function add(kind, btn){
   if (kind==='sill'){
     var typeTxt = D.type==='spliced' ? 'сращенной склейки' : 'цельноламельный';
     var mill = fixv('sillMill');
-    rows.push({ sp:D.matName, kind:'Пдк', name:'Подоконник из дерева '+D.matName+', '+typeTxt+', '+D.thick+'-'+mm(D.dep)+'-'+mm(D.len)+'мм'+(mill?', фрезеровка':'')+(D.joint?', из двух частей (шип-паз)':'')+', покрытие Saicos',
-      C:D.sill+D.joint, D:mill, E:0, H:fixv('sillInstall'), J:0 });
-    if (D.hasScreen){
-      var what = D.screenType==='veneer' ? 'из натурального шпона' : D.screenType==='rails' ? 'из реек, '+D.matName : 'из планок, '+D.matName;
-      rows.push({ sp:D.matName, kind:'Экр', veneer: D.screenType==='veneer', name:'Экран на батарею '+what+', фрезеровка, 20-'+mm(D.h)+'-'+mm(D.len)+'мм, покрытие Saicos',
-        C:D.screen, D:0, E:fixv('scrSupports'), H:fixv('scrInstall'), J:fixv('scrMagnets') });
-    }
+    D.items.forEach(function(it){
+      var q = it.qty, qs = q>1 ? ', '+q+' шт' : '';
+      rows.push({ sp:D.matName, kind:'Пдк', name:'Подоконник из дерева '+D.matName+', '+typeTxt+', '+D.thick+'-'+mm(it.dep)+'-'+mm(it.len)+'мм'+(mill?', фрезеровка':'')+(it.joint?', из двух частей (шип-паз)':'')+', покрытие Saicos'+qs,
+        C:(it.sill+it.joint)*q, D:mill*q, E:0, H:fixv('sillInstall')*q, J:0 });
+      if (it.hasScreen){
+        var what = D.screenType==='veneer' ? 'из натурального шпона' : D.screenType==='rails' ? 'из реек, '+D.matName : 'из планок, '+D.matName;
+        rows.push({ sp:D.matName, kind:'Экр', veneer: D.screenType==='veneer', name:'Экран на батарею '+what+', фрезеровка, 20-'+mm(it.h)+'-'+mm(it.len)+'мм, покрытие Saicos'+qs,
+          C:it.screen*q, D:0, E:fixv('scrSupports')*q, H:fixv('scrInstall')*q, J:fixv('scrMagnets')*q });
+      }
+    });
   } else if (kind==='furn'){
     var fn = D.facade==='none' ? 'без фасадов' : D.facade==='panel' ? 'фасады с филёнкой' : 'фасады ровные';
     var title = D.kind==='tumba' ? 'Тумба' : (D.facade==='none' ? 'Стеллаж' : 'Шкаф');
