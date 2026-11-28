@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Калькулятор-смета Столярка Миг</title><style>body{margin:0;padding:24px 12px;background:#fff;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}</style></head><body>
+<!-- Калькулятор подоконников и мебели «Столярка Миг». Вставляется в Тильду через блок T123 (HTML-код). -->
+<div id="smig-calc">
+  <div id="sm-nojs" style="background:#fff3cd;border:1px solid #f0d58a;color:#7a5b00;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.4;margin-bottom:14px"><b>Калькулятор не считает в этом просмотре.</b> Просмотр файлов в Telegram и в «Файлах» на телефоне не запускает расчёты. Откройте калькулятор по ссылке в браузере или файлом на компьютере (двойной щелчок).</div>
+  <style>
+    #smig-calc{--wood:#8a5a35;--wood-dark:#5b3a22;--cream:#f7f1e8;--line:#e3d6c4;--text:#2b211a;--muted:#7a6a5c;
+      font-family:inherit;color:var(--text);max-width:560px;margin:0 auto;box-sizing:border-box}
+    #smig-calc *{box-sizing:border-box}
+    #smig-calc .sm-card{background:var(--cream);border:1px solid var(--line);border-radius:18px;padding:24px}
+    #smig-calc .sm-demo{background:#fff3cd;border:1px solid #f0d58a;color:#7a5b00;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:16px}
+    #smig-calc h3{margin:0 0 4px;font-size:22px;font-weight:600;color:var(--wood-dark)}
+    #smig-calc .sm-sub{margin:0 0 20px;font-size:14px;color:var(--muted)}
+    #smig-calc .sm-label{display:block;font-size:14px;font-weight:600;margin:0 0 8px}
+    #smig-calc .sm-field{margin-bottom:18px}
+    #smig-calc .sm-row{display:flex;gap:12px}
+    #smig-calc .sm-row .sm-field{flex:1;min-width:0}
+    #smig-calc .sm-input{position:relative}
+    #smig-calc input[type=number]{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 44px 0 14px;font-size:17px;color:var(--text);-moz-appearance:textfield;font-family:inherit}
+    #smig-calc input[type=number]::-webkit-outer-spin-button,#smig-calc input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+    #smig-calc input[type=number]:focus{outline:none;border-color:var(--wood)}
+    #smig-calc .sm-unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;pointer-events:none}
+    #smig-calc .sm-chips{display:flex;gap:8px;flex-wrap:wrap}
+    #smig-calc .sm-chip{flex:1;min-width:110px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 10px;cursor:pointer;text-align:center;font-size:15px;color:var(--text);font-family:inherit;transition:.15s}
+    #smig-calc .sm-chip small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+    #smig-calc .sm-chip.on{border-color:var(--wood);background:var(--wood);color:#fff}
+    #smig-calc .sm-chip.on small{color:#f3e4d3}
+    #smig-calc .sm-check{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:15px;user-select:none}
+    #smig-calc .sm-check input{width:20px;height:20px;accent-color:var(--wood)}
+    #smig-calc .sm-hint{font-size:12px;color:var(--muted);margin-top:6px}
+    #smig-calc .sm-result{margin-top:8px;border-top:1px dashed var(--line);padding-top:18px}
+    #smig-calc .sm-line{display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px;color:var(--muted)}
+    #smig-calc .sm-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
+    #smig-calc .sm-total span{font-size:15px}
+    #smig-calc .sm-total b{font-size:28px;color:var(--wood-dark)}
+    #smig-calc .sm-note{font-size:13px;color:var(--muted);margin:10px 0 16px;line-height:1.4}
+    #smig-calc .sm-btn{display:block;width:100%;text-align:center;background:var(--wood-dark);color:#fff;text-decoration:none;border-radius:12px;padding:15px;font-size:16px;font-weight:600}
+    #smig-calc .sm-btn:hover{background:var(--wood)}
+    #smig-calc .sm-err{color:#b3261e;font-size:13px;margin-top:6px;display:none}
+    #smig-calc .sm-tabs{display:flex;gap:6px;background:#efe5d6;border-radius:14px;padding:5px;margin-bottom:14px}
+    #smig-calc .sm-tab{flex:1;border:0;background:transparent;border-radius:10px;padding:11px;font-size:15px;font-weight:600;color:var(--wood-dark);cursor:pointer;font-family:inherit}
+    #smig-calc .sm-tab.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+    #smig-calc .sm-sketch{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:18px;text-align:center}
+    #smig-calc .sm-sketch svg{width:100%;height:auto;max-height:340px}
+    #smig-calc .sm-sketch-cap{font-size:12px;color:var(--muted);margin-top:4px}
+    #smig-calc .sm-stepper{display:flex;align-items:center;gap:10px}
+    #smig-calc .sm-stepper button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:22px;color:var(--wood-dark);cursor:pointer}
+    #smig-calc .sm-stepper span{min-width:28px;text-align:center;font-size:18px;font-weight:600}
+    #smig-calc .sm-fix{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 12px 0;margin:6px 0 14px}
+    #smig-calc .sm-fix-t{font-size:13px;font-weight:700;color:var(--wood-dark);margin-bottom:8px;text-transform:uppercase;letter-spacing:.03em}
+    #smig-calc .sm-fix input[type=number]{height:40px;font-size:15px}
+    #smig-calc .sm-fix .sm-chip{min-width:80px;padding:8px}
+    #smig-calc button.sm-btn{border:0;cursor:pointer;font-family:inherit}
+    #smig-calc .sm-added{font-size:13px;color:#2f6b4f;text-align:center;margin-top:8px;min-height:18px}
+    #smig-calc .sm-tabsel{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
+    #smig-calc [data-panel]{display:none}
+    #smig-calc #sm-t-sill:checked ~ [data-panel=sill],#smig-calc #sm-t-furn:checked ~ [data-panel=furn],#smig-calc #sm-t-slope:checked ~ [data-panel=slope]{display:block}
+    #smig-calc .sm-tab{display:block;text-align:center;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
+    #smig-calc #sm-t-sill:checked ~ .sm-tabs [for=sm-t-sill],#smig-calc #sm-t-furn:checked ~ .sm-tabs [for=sm-t-furn],#smig-calc #sm-t-slope:checked ~ .sm-tabs [for=sm-t-slope]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+    #smig-calc .sm-tab.on{background:transparent;box-shadow:none}
+    @media (max-width:480px){#smig-calc .sm-card{padding:18px}#smig-calc .sm-row{flex-direction:column;gap:0}}
+  </style>
+
+  <input type="radio" name="sm-tabsel" id="sm-t-sill" class="sm-tabsel" checked><input type="radio" name="sm-tabsel" id="sm-t-furn" class="sm-tabsel"><input type="radio" name="sm-tabsel" id="sm-t-slope" class="sm-tabsel"><div class="sm-tabs"><label for="sm-t-sill" class="sm-tab on" data-tab="sill" role="button">Подоконник</label><label for="sm-t-furn" class="sm-tab" data-tab="furn" role="button">Мебель</label><label for="sm-t-slope" class="sm-tab" data-tab="slope" role="button">Откосы</label></div>
+  <div class="sm-card" data-panel="sill">
+    <div class="sm-demo" data-demo>Черновик: щиты по прайсу от 20.10.2026 (без скидки × 1,6) + работа. Осталось вписать номер телефона. Перед публикацией: demo: false.</div>
+    <h3>Рассчитайте подоконник</h3>
+    <p class="sm-sub">Предварительная стоимость из массива дерева</p>
+
+    <div class="sm-row">
+      <div class="sm-field">
+        <label class="sm-label" for="sm-len">Длина</label>
+        <div class="sm-input"><input id="sm-len" type="number" inputmode="decimal" min="0" placeholder="например, 150"><span class="sm-unit">см</span></div>
+      </div>
+      <div class="sm-field">
+        <label class="sm-label" for="sm-dep">Глубина</label>
+        <div class="sm-input"><input id="sm-dep" type="number" inputmode="decimal" min="0" placeholder="например, 40"><span class="sm-unit">см</span></div>
+      </div>
+    </div>
+    <div class="sm-hint" data-joint-hint style="display:none;margin:-8px 0 16px">Подоконник длиннее 4 м делаем из двух частей с соединением шип-паз</div>
+
+    <div class="sm-field">
+      <span class="sm-label">Порода дерева</span>
+      <div class="sm-chips" data-group="mat"></div>
+    </div>
+
+    <div class="sm-field">
+      <span class="sm-label">Тип щита</span>
+      <div class="sm-chips" data-group="type"></div>
+    </div>
+
+    <div class="sm-field">
+      <span class="sm-label">Толщина</span>
+      <div class="sm-chips" data-group="thick"></div>
+    </div>
+
+    <div class="sm-field">
+      <label class="sm-check"><input type="checkbox" id="sm-screen"> Добавить экран на батарею под подоконник</label>
+    </div>
+
+    <div data-screen-block style="display:none">
+      <div class="sm-field">
+        <span class="sm-label">Вид экрана</span>
+        <div class="sm-chips" data-group="screen"></div>
+      </div>
+      <div class="sm-field">
+        <label class="sm-label" for="sm-h">Высота от пола до подоконника</label>
+        <div class="sm-input"><input id="sm-h" type="number" inputmode="decimal" min="0" placeholder="например, 80"><span class="sm-unit">см</span></div>
+        <div class="sm-hint">Экран закрывает всё пространство под подоконником — по всей высоте и длине</div>
+      </div>
+    </div>
+
+    <div class="sm-result">
+      <div class="sm-line"><span>Подоконник</span><span data-out="sill">—</span></div>
+      <div class="sm-line" data-joint-line style="display:none"><span>Соединение шип-паз</span><span data-out="joint">—</span></div>
+      <div class="sm-line" data-screen-line style="display:none"><span>Экран</span><span data-out="screen">—</span></div>
+      <div class="sm-total"><span>Итого, примерно</span><b data-out="total">—</b></div>
+      <div class="sm-err" data-err></div>
+      <div class="sm-fix">
+        <div class="sm-fix-t">В смету (фикс, ₽)</div>
+        <div class="sm-row"><div class="sm-field"><label class="sm-label">Фрезеровка подоконника</label><div class="sm-input"><input type="number" data-fix="sillMill" value="1980"><span class="sm-unit">₽</span></div></div>
+        <div class="sm-field"><label class="sm-label">Установка подоконника</label><div class="sm-input"><input type="number" data-fix="sillInstall" value="4400"><span class="sm-unit">₽</span></div></div></div>
+        <div data-screen-fix style="display:none"><div class="sm-row"><div class="sm-field"><label class="sm-label">Боковые опоры экрана</label><div class="sm-input"><input type="number" data-fix="scrSupports" value="3780"><span class="sm-unit">₽</span></div></div>
+        <div class="sm-field"><label class="sm-label">Установка экрана</label><div class="sm-input"><input type="number" data-fix="scrInstall" value="3640"><span class="sm-unit">₽</span></div></div>
+        <div class="sm-field"><label class="sm-label">Магниты</label><div class="sm-input"><input type="number" data-fix="scrMagnets" value="510"><span class="sm-unit">₽</span></div></div></div></div>
+      </div>
+      <a class="sm-btn" data-cta href="#" style="display:none">Позвонить</a>
+      <button type="button" class="sm-btn" data-add="sill">Добавить в смету</button>
+    </div>
+  </div>
+
+  <div class="sm-card" data-panel="furn">
+    <h3>Рассчитайте мебель</h3>
+    <p class="sm-sub">Шкаф или тумба — предварительная стоимость и эскиз. Шкаф без фасадов — это стеллаж</p>
+
+    <div class="sm-field">
+      <span class="sm-label">Что делаем</span>
+      <div class="sm-chips" data-fgroup="kind"></div>
+    </div>
+
+    <div class="sm-sketch"><div data-fsketch></div><div class="sm-sketch-cap">Примерный эскиз, вид спереди</div></div>
+
+    <div class="sm-row">
+      <div class="sm-field"><label class="sm-label" for="f-h">Высота</label><div class="sm-input"><input id="f-h" type="number" inputmode="decimal" min="0"><span class="sm-unit">см</span></div></div>
+      <div class="sm-field"><label class="sm-label" for="f-w">Ширина</label><div class="sm-input"><input id="f-w" type="number" inputmode="decimal" min="0"><span class="sm-unit">см</span></div></div>
+      <div class="sm-field"><label class="sm-label" for="f-d">Глубина</label><div class="sm-input"><input id="f-d" type="number" inputmode="decimal" min="0"><span class="sm-unit">см</span></div></div>
+    </div>
+
+    <div class="sm-row">
+      <div class="sm-field"><span class="sm-label">Полки</span><div class="sm-stepper" data-fstep="shelves"><button type="button" data-d="-1">−</button><span>0</span><button type="button" data-d="1">+</button></div></div>
+      <div class="sm-field"><span class="sm-label">Ящики</span><div class="sm-stepper" data-fstep="drawers"><button type="button" data-d="-1">−</button><span>0</span><button type="button" data-d="1">+</button></div></div>
+    </div>
+
+    <div class="sm-field">
+      <span class="sm-label">Фасады (дверцы)</span>
+      <div class="sm-chips" data-fgroup="facade"></div>
+    </div>
+    <div class="sm-field" data-frows-block><span class="sm-label">Фасадов по высоте</span><div class="sm-stepper" data-fstep="rows"><button type="button" data-d="-1">−</button><span>1</span><button type="button" data-d="1">+</button></div><div class="sm-hint">На сколько частей делим дверцы по высоте</div></div>
+
+    <div class="sm-field">
+      <label class="sm-check"><input type="checkbox" id="f-back" checked> Задняя стенка</label>
+    </div>
+
+
+    <div class="sm-result">
+      <div class="sm-line"><span>Корпус и полки</span><span data-fout="body">—</span></div>
+      <div class="sm-line" data-fline="facade"><span>Фасады</span><span data-fout="facade">—</span></div>
+      <div class="sm-line" data-fline="drw"><span>Ящики</span><span data-fout="drw">—</span></div>
+      <div class="sm-line" data-fline="back"><span>Задняя стенка</span><span data-fout="back">—</span></div>
+      <div class="sm-line" data-fline="fit"><span>Фурнитура (петли с доводчиком, ручки, направляющие)</span><span data-fout="fit">—</span></div>
+      <div class="sm-total"><span>Итого, примерно</span><b data-fout="total">—</b></div>
+      <div class="sm-err" data-ferr></div>
+      <div class="sm-fix">
+        <div class="sm-fix-t">В смету (фикс, ₽)</div>
+        <div class="sm-row"><div class="sm-field"><label class="sm-label">Порода шпона</label><div class="sm-chips" data-fsp></div></div></div>
+        <div class="sm-row"><div class="sm-field"><label class="sm-label">Установка и подгонка</label><div class="sm-input"><input type="number" data-fix="furnInstall" value="0"><span class="sm-unit">₽</span></div></div></div>
+      </div>
+      <a class="sm-btn" data-fcta href="#" style="display:none">Позвонить</a>
+      <button type="button" class="sm-btn" data-add="furn">Добавить в смету</button>
+    </div>
+  </div>
+
+  <div class="sm-card" data-panel="slope">
+    <h3>Рассчитайте откосы</h3>
+    <p class="sm-sub">Деревянные откосы из шпонированного МДФ — боковые и верхний</p>
+
+    <div class="sm-sketch"><div data-ssketch></div><div class="sm-sketch-cap">Примерный эскиз, вид на окно</div></div>
+
+    <div class="sm-row">
+      <div class="sm-field"><label class="sm-label" for="s-h">Высота окна</label><div class="sm-input"><input id="s-h" type="number" inputmode="decimal" min="0" value="150"><span class="sm-unit">см</span></div></div>
+      <div class="sm-field"><label class="sm-label" for="s-l">Ширина окна</label><div class="sm-input"><input id="s-l" type="number" inputmode="decimal" min="0" value="140"><span class="sm-unit">см</span></div></div>
+    </div>
+    <div class="sm-field"><label class="sm-label" for="s-w">Ширина откоса</label><div class="sm-input"><input id="s-w" type="number" inputmode="decimal" min="0" value="25"><span class="sm-unit">см</span></div><div class="sm-hint">Глубина проёма от рамы до стены</div></div>
+
+    <div class="sm-field">
+      <span class="sm-label">Выход на стену</span>
+      <div class="sm-chips" data-sgroup="exit"></div>
+    </div>
+    <div class="sm-field" data-snal-block><label class="sm-label" for="s-n" data-snal-label>Ширина наличника</label><div class="sm-input"><input id="s-n" type="number" inputmode="decimal" min="0" value="7"><span class="sm-unit">см</span></div></div>
+
+    <div class="sm-result">
+      <div class="sm-line"><span>Откосы (2 боковых + верхний)</span><span data-sout="slope">—</span></div>
+      <div class="sm-line" data-sline="extra"><span data-sout-label="extra">Наличник</span><span data-sout="extra">—</span></div>
+      <div class="sm-total"><span>Итого, примерно</span><b data-sout="total">—</b></div>
+      <div class="sm-err" data-serr></div>
+      <div class="sm-fix">
+        <div class="sm-fix-t">В смету (фикс, ₽)</div>
+        <div class="sm-row"><div class="sm-field"><label class="sm-label">Порода шпона</label><div class="sm-chips" data-ssp></div></div></div>
+        <div class="sm-row"><div class="sm-field"><label class="sm-label">Установка и подгонка</label><div class="sm-input"><input type="number" data-fix="slopeInstall" value="0"><span class="sm-unit">₽</span></div></div></div>
+      </div>
+      <a class="sm-btn" data-scta href="#" style="display:none">Позвонить</a>
+      <button type="button" class="sm-btn" data-add="slope">Добавить в смету</button>
+    </div>
+  </div>
+
+  <script>try{document.getElementById("sm-nojs").style.display="none";}catch(e){}</script>
+  <script>
+  (function(){
+    /* ===================== НАСТРОЙКИ (меняются здесь) ===================== */
+    var CONFIG = {
+      demo: false,                 // true — жёлтая плашка «черновик»; для сайта поставить false
+      materialMarkup: 1.6,         // наценка на материал (щит по цене без скидки × 1,6)
+      sillWorkPerM2: 17000,        // работа по подоконнику за м², ₽ (подтверждено Игорем)
+      jointPrice: 800,             // соединение шип-паз, если подоконник длиннее maxPiece, ₽
+      maxPiece: 4.0,               // максимальная длина одного щита, м
+      screenThickness: 20,         // экран — всегда щит 20 мм (ширина 600 мм)
+      screenTypes: [               // работа по экрану за м², ₽
+        { id:'planks', name:'Планки', work:16000 },
+        { id:'rails',  name:'Рейки',  work:18500 },
+        { id:'veneer', name:'Натуральный шпон', work:15000 }  // по смете Игоря от 24.11 (экран 20-480-1985), подтвердить
+      ],
+      roundTo: 100,                // округление, ₽
+      phone: '+79161670349',       // ← телефон Игоря для кнопки
+      defaultThickness: 40,
+      // Цены щитов за м² — прайс от 20.10.2026, колонка без скидки.
+      // Цельноламельный: [макс. длина щита в м, цена] — берётся первый щит не короче детали.
+      prices: {
+        oak:   { name:'Дуб',
+                 solid:   { 20:[[1.2,7040],[1.9,7480],[2.4,8250],[2.9,9130],[3.0,9680]],
+                            40:[[0.9,13585],[1.2,14960],[1.9,15730],[2.4,17270],[2.9,18700],[3.0,20570],[4.0,20900]] },
+                 spliced: { 20:[[4.2,4620]], 40:[[4.2,9240]] } },
+        ash:   { name:'Ясень',
+                 solid:   { 20:[[1.5,5390],[2.1,6160],[2.8,7040],[4.0,9680]],
+                            40:[[1.5,10450],[2.1,11770],[2.8,14300],[4.0,15950]] },
+                 spliced: { 20:[[4.2,4070]], 40:[[4.2,8030]] } },
+        larch: { name:'Лиственница',
+                 solid:   { 20:[[1.9,3245],[2.4,3575],[3.0,3795],[4.0,4180]],
+                            40:[[1.9,6270],[2.4,7040],[3.0,7590],[4.0,8250]] },
+                 spliced: { 20:[[4.0,2750]], 40:[[4.0,5280]] } }
+      },
+      types: [ { id:'solid', name:'Цельноламельный', hint:'цельные ламели по всей длине' },
+               { id:'spliced', name:'Сращенный', hint:'ламели сращены на микрошип' } ],
+      order: ['oak','ash','larch'],
+      limits: { len:[20, 800], dep:[10, 120], h:[20, 150] } // допустимые размеры, см
+    };
+    /* ===================================================================== */
+
+    var root = document.getElementById('smig-calc');
+    var $ = function(q){ return root.querySelector(q); };
+    if(!CONFIG.demo) $('[data-demo]').style.display='none';
+    $('[data-cta]').setAttribute('href', 'tel:' + CONFIG.phone);
+
+    var state = { mat: CONFIG.order[0], type: 'solid', thick: CONFIG.defaultThickness, screen: CONFIG.screenTypes[0].id };
+    function chips(group, items){
+      var box = $('[data-group='+group+']');
+      items.forEach(function(it){
+        var b = document.createElement('button');
+        b.type='button'; b.className='sm-chip'; b.setAttribute('data-id', it.id);
+        b.innerHTML = it.name + (it.hint ? '<small>'+it.hint+'</small>' : '');
+        b.onclick = function(){ state[group] = it.id; paint(); calc(); };
+        box.appendChild(b);
+      });
+    }
+    chips('mat', CONFIG.order.map(function(id){ return { id:id, name:CONFIG.prices[id].name }; }));
+    chips('type', CONFIG.types);
+    chips('thick', [{id:20,name:'20 мм'},{id:40,name:'40 мм'}]);
+    chips('screen', CONFIG.screenTypes);
+    function paint(){
+      ['mat','type','thick','screen'].forEach(function(g){
+        [].forEach.call($('[data-group='+g+']').children, function(c){ c.classList.toggle('on', c.getAttribute('data-id')===String(state[g])); });
+      });
+    }
+
+    function priceM2(t, pieceLenM){
+      var tiers = CONFIG.prices[state.mat][state.type][t];
+      for(var i=0;i<tiers.length;i++){ if(pieceLenM <= tiers[i][0] + 1e-9) return tiers[i][1]; }
+      return tiers[tiers.length-1][1];
+    }
+    function fmt(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ') + ' ₽'; }
+    function num(id){ var v = parseFloat(String($(id).value).replace(',','.')); return isFinite(v) && v>0 ? v : 0; }
+    function round(n){ return Math.ceil(n / CONFIG.roundTo) * CONFIG.roundTo; }
+    function inRange(v, r){ return v >= r[0] && v <= r[1]; }
+
+    var screenCb = $('#sm-screen');
+    screenCb.onchange = function(){
+      $('[data-screen-block]').style.display = screenCb.checked ? '' : 'none';
+      $('[data-screen-line]').style.display = screenCb.checked ? '' : 'none';
+      calc();
+    };
+
+    function calc(){
+      var L = Math.ceil(num('#sm-len')/10)*10/100, D = Math.ceil(num('#sm-dep')/10)*10/100, H = Math.ceil(num('#sm-h')/10)*10/100; // длина, глубина и высота экрана — кратно 10 см вверх (Игорь)
+      var lim = CONFIG.limits, msgs = [];
+      if(L && !inRange(L*100, lim.len)) msgs.push('Длина — от '+lim.len[0]+' до '+lim.len[1]+' см');
+      if(D && !inRange(D*100, lim.dep)) msgs.push('Глубина — от '+lim.dep[0]+' до '+lim.dep[1]+' см');
+      if(screenCb.checked && H && !inRange(H*100, lim.h)) msgs.push('Высота — от '+lim.h[0]+' до '+lim.h[1]+' см');
+      var err = $('[data-err]'); err.textContent = msgs.join('. '); err.style.display = msgs.length ? 'block' : 'none';
+
+      var parts = L > CONFIG.maxPiece ? 2 : 1, piece = L / parts;
+      var joint = parts > 1 ? CONFIG.jointPrice : 0;
+      $('[data-joint-hint]').style.display = parts > 1 ? '' : 'none';
+      $('[data-joint-line]').style.display = parts > 1 ? '' : 'none';
+
+      var sill = 0, screen = 0;
+      if(L && D){
+        var a = L * D;
+        sill = round(a * priceM2(state.thick, piece) * CONFIG.materialMarkup + a * CONFIG.sillWorkPerM2);
+      }
+      if(screenCb.checked && L && H){
+        var sa = L * H, st = CONFIG.screenTypes.filter(function(x){ return x.id===state.screen; })[0];
+        screen = round(sa * priceM2(CONFIG.screenThickness, Math.min(piece, CONFIG.maxPiece)) * CONFIG.materialMarkup + sa * st.work);
+      }
+      $('[data-out=sill]').textContent = sill ? fmt(sill) : '—';
+      $('[data-out=joint]').textContent = fmt(joint);
+      $('[data-out=screen]').textContent = screen ? fmt(screen) : '—';
+      $('[data-out=total]').textContent = (sill && !msgs.length) ? fmt(sill + joint + screen) : '—';
+      $('[data-screen-fix]').style.display = screenCb.checked ? '' : 'none';
+      window.SMIG = window.SMIG || {};
+      window.SMIG.sill = { ok: !!sill && !msgs.length, len: num('#sm-len'), dep: num('#sm-dep'), h: num('#sm-h'), mat: state.mat, matName: CONFIG.prices[state.mat].name,
+        type: state.type, thick: state.thick, sill: sill, joint: joint, hasScreen: screenCb.checked && !!screen, screen: screen, screenType: state.screen };
+    }
+
+    ['#sm-len','#sm-dep','#sm-h'].forEach(function(id){ $(id).addEventListener('input', calc); });
+    paint(); calc();
+  })();
+  </script>
+  <script>
+  (function(){
+    /* ============ НАСТРОЙКИ МЕБЕЛИ (меняются здесь) ============ */
+    var F = {
+      phone: '+79161670349',
+      materialMarkup: 1.6,     // наценка на материалы (подтверждено Игорем)
+      bodyPrice: 3220,         // МДФ шпонированный 16 мм, двусторонний, ₽/м² (сайт «Орех»)
+      bodyWork: 14000,         // работа по корпусу и полкам, ₽/м²
+      facadeWork: 14000,       // работа по ровному фасаду, ₽/м² (материал — тот же МДФ 16 мм × 1,6)
+      panelWork: 18500,        // работа по фасаду с филёнкой, ₽/м²
+      drawerBox: 14900,        // короб ящика (бока, перед, зад), ₽/м²
+      drawerBottom: 7000,      // дно ящика, ₽/м²
+      drawerMaxH: 22,          // высота ящика не более, см
+      backPrice: 1900,         // МДФ шпонированный 5 мм, ₽/м²
+      backWork: 7000,          // работа по задней стенке, ₽/м²
+      drawerPrice: 1560,       // направляющие на один ящик (пара: левая + правая), ₽
+      handlePrice: 600,        // ручка, ₽/шт (по одной на дверцу и на ящик)
+      hingePrice: 325,         // петля с доводчиком, ₽
+      roundTo: 100,
+      limits: { h:[30,280], w:[20,120], d:[15,60] }, // см
+      kinds: [
+        {id:'wardrobe', name:'Шкаф',    h:220, w:100, d:60, shelves:4, drawers:0, facade:'flat',  rows:2, back:true},
+        {id:'tumba',    name:'Тумба',   h:80,  w:100, d:45, shelves:1, drawers:2, facade:'flat',  rows:1, back:true}
+      ],
+      facades: [ {id:'none', name:'Без фасадов'}, {id:'flat', name:'Ровные'}, {id:'panel', name:'С филёнкой'} ]
+    };
+    /* =========================================================== */
+    var root = document.getElementById('smig-calc');
+    var $ = function(q){ return root.querySelector(q); };
+    $('[data-fcta]').setAttribute('href', 'tel:' + F.phone);
+
+    // вкладки
+    [].forEach.call(root.querySelectorAll('.sm-tab'), function(t){
+      t.onclick = function(){
+        [].forEach.call(root.querySelectorAll('.sm-tab'), function(x){ x.classList.toggle('on', x===t); });
+        var r = document.getElementById('sm-t-'+t.getAttribute('data-tab')); if (r) r.checked = true;
+        [].forEach.call(root.querySelectorAll('[data-panel]'), function(p){ p.style.display = ''; });
+      };
+    });
+
+    var st = { kind:'wardrobe', facade:'flat', shelves:4, drawers:0, rows:1 };
+    function chips(group, items){
+      var box = $('[data-fgroup='+group+']');
+      items.forEach(function(it){
+        var b = document.createElement('button'); b.type='button'; b.className='sm-chip'; b.setAttribute('data-id', it.id);
+        b.textContent = it.name; b.onclick = function(){ if(group==='kind'){ applyKind(it.id); } else { st[group]=it.id; } paint(); calc(); };
+        box.appendChild(b);
+      });
+    }
+    chips('kind', F.kinds); chips('facade', F.facades);
+    function paint(){
+      ['kind','facade'].forEach(function(g){ [].forEach.call($('[data-fgroup='+g+']').children, function(c){ c.classList.toggle('on', c.getAttribute('data-id')===st[g]); }); });
+      $('[data-fstep=shelves] span').textContent = st.shelves; $('[data-fstep=drawers] span').textContent = st.drawers;
+      $('[data-fstep=rows] span').textContent = st.rows;
+      $('[data-frows-block]').style.display = st.facade==='none' ? 'none' : '';
+    }
+    function applyKind(id){
+      var k = F.kinds.filter(function(x){ return x.id===id; })[0];
+      st.kind=id; st.facade=k.facade; st.shelves=k.shelves; st.drawers=k.drawers; st.rows=k.rows;
+      $('#f-h').value=k.h; $('#f-w').value=k.w; $('#f-d').value=k.d; $('#f-back').checked=k.back;
+    }
+    [].forEach.call(root.querySelectorAll('[data-fstep] button'), function(b){
+      b.onclick = function(){ var key=b.parentNode.getAttribute('data-fstep'); st[key]=Math.max(key==='rows'?1:0, Math.min(key==='rows'?4:12, st[key]+(+b.getAttribute('data-d')))); paint(); calc(); };
+    });
+
+    function num(id){ var v=parseFloat(String($(id).value).replace(',','.')); return isFinite(v)&&v>0?v:0; }
+    function fmt(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ') + ' ₽'; }
+    function round(n){ return Math.ceil(n/F.roundTo)*F.roundTo; }
+    function doorsCount(wCm){ return wCm<=60 ? 1 : 2; }
+    function hingesPerDoor(hCm){ return hCm<=100 ? 2 : hCm<=160 ? 3 : hCm<=200 ? 4 : 5; }
+
+    function sketch(H,W,D){
+      var maxH=300, maxW=260, sc=Math.min(maxH/H, maxW/W), w=W*sc, h=H*sc, x0=(320-w)/2, y0=20, t=Math.max(3,1.6*sc);
+      var s='<svg viewBox="0 0 320 '+(h+60)+'" xmlns="http://www.w3.org/2000/svg" font-family="inherit">';
+      s+='<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+h+'" fill="#e9d6bd" stroke="#5b3a22" stroke-width="2" rx="2"/>';
+      var drawerH = st.drawers ? Math.min(h*0.6, st.drawers*F.drawerMaxH*sc) : 0;
+      var openH = h - drawerH;
+      // полки
+      for(var i=1;i<=st.shelves;i++){ var y=y0+openH*i/(st.shelves+1); s+='<rect x="'+(x0+t)+'" y="'+(y-t/2)+'" width="'+(w-2*t)+'" height="'+t+'" fill="#b98a5e"/>'; }
+      // ящики
+      for(var j=0;j<st.drawers;j++){ var dh=drawerH/st.drawers, dy=y0+openH+j*dh; s+='<rect x="'+(x0+t)+'" y="'+(dy+1)+'" width="'+(w-2*t)+'" height="'+(dh-2)+'" fill="#d9b78f" stroke="#5b3a22" stroke-width="1.2"/><rect x="'+(x0+w/2-12)+'" y="'+(dy+dh/2-2)+'" width="24" height="4" rx="2" fill="#5b3a22"/>'; }
+      // фасады
+      if(st.facade!=='none' && openH>10){
+        var n=doorsCount(W), dw=(w-2*t)/n, rh=(openH-t)/st.rows;
+        for(var rr=0;rr<st.rows;rr++){ var ry=y0+t+rr*rh;
+        for(var k=0;k<n;k++){ var dx=x0+t+k*dw;
+          s+='<rect x="'+(dx+1)+'" y="'+(ry+1)+'" width="'+(dw-2)+'" height="'+(rh-2)+'" fill="#d9b78f" fill-opacity=".92" stroke="#5b3a22" stroke-width="1.2"/>';
+          if(st.facade==='panel') s+='<rect x="'+(dx+dw*0.16)+'" y="'+(ry+rh*0.1)+'" width="'+(dw*0.68-2)+'" height="'+(rh*0.8)+'" fill="none" stroke="#8a5a35" stroke-width="1.2"/>';
+          var hx = n===1 ? dx+dw-8 : (k===0 ? dx+dw-8 : dx+6); s+='<rect x="'+hx+'" y="'+(ry+rh/2-8)+'" width="3" height="16" rx="1.5" fill="#5b3a22"/>';
+        }}
+      }
+      s+='<text x="'+(x0+w/2)+'" y="'+(y0+h+22)+'" text-anchor="middle" font-size="13" fill="#7a6a5c">'+W+' см</text>';
+      s+='<text x="'+(x0-8)+'" y="'+(y0+h/2)+'" text-anchor="end" font-size="13" fill="#7a6a5c" dominant-baseline="middle">'+H+'</text>';
+      s+='<text x="'+(x0+w/2)+'" y="'+(y0+h+40)+'" text-anchor="middle" font-size="12" fill="#7a6a5c">глубина '+D+' см</text>';
+      return s+'</svg>';
+    }
+
+    function calc(){
+      var H=num('#f-h'), W=num('#f-w'), D=num('#f-d'), back=$('#f-back').checked, L=F.limits, m=[];
+      if(H && (H<L.h[0]||H>L.h[1])) m.push('Высота — до '+L.h[1]+' см (выше — индивидуальный расчёт)');
+      if(W && (W<L.w[0]||W>L.w[1])) m.push('Ширина — до '+L.w[1]+' см (шире — несколько секций)');
+      if(D && (D<L.d[0]||D>L.d[1])) m.push('Глубина — до '+L.d[1]+' см');
+      var err=$('[data-ferr]'); err.textContent=m.join('. '); err.style.display=m.length?'block':'none';
+      $('[data-fsketch]').innerHTML = (H&&W) ? sketch(H,W,D||0) : '';
+      window.SMIG = window.SMIG || {};
+      window.SMIG.furn = { ok:false };
+      if(!(H&&W&&D) || m.length){ ['body','facade','drw','back','fit','total'].forEach(function(k){ $('[data-fout='+k+']').textContent='—'; }); return; }
+      var h=H/100, w=W/100, d=D/100;
+      var bodyArea = 2*h*d + 2*w*d + st.shelves*w*d;
+      var body = bodyArea*(F.bodyPrice*F.materialMarkup + F.bodyWork);
+      var hd = st.drawers ? Math.min(F.drawerMaxH/100, h*0.6/st.drawers) : 0;   // высота одного ящика, м
+      var drawerH = st.drawers*hd;
+      // фасады дверец + фасады ящиков (фасад ставится поверх лицевой панели ящика, ящик считается отдельно)
+      var facArea = (st.facade==='none' ? 0 : w*(h-drawerH)) + w*drawerH;
+      var facade = facArea*(F.bodyPrice*F.materialMarkup + (st.facade==='panel' ? F.panelWork : F.facadeWork));
+      var drw = st.drawers*((2*hd*d + 2*w*hd)*F.drawerBox + w*d*F.drawerBottom);
+      var backC = back ? w*h*(F.backPrice*F.materialMarkup + F.backWork) : 0;
+      var doors = st.facade==='none' ? 0 : doorsCount(W)*st.rows;
+      var hingeN = doors*hingesPerDoor((H - drawerH*100)/st.rows);
+      var handles = doors + st.drawers;
+      var fit = hingeN*F.hingePrice + st.drawers*F.drawerPrice + handles*F.handlePrice;
+      var r={body:round(body), facade:round(facade), drw:round(drw), back:round(backC), fit:round(fit)};
+      $('[data-fout=body]').textContent=fmt(r.body);
+      $('[data-fout=facade]').textContent=r.facade?fmt(r.facade):'—'; $('[data-fline=facade]').style.display=r.facade?'':'none';
+      $('[data-fout=drw]').textContent=r.drw?fmt(r.drw):'—'; $('[data-fline=drw]').style.display=r.drw?'':'none';
+      $('[data-fout=back]').textContent=r.back?fmt(r.back):'—'; $('[data-fline=back]').style.display=r.back?'':'none';
+      $('[data-fout=fit]').textContent=r.fit?fmt(r.fit):'—'; $('[data-fline=fit]').style.display=r.fit?'':'none';
+      $('[data-fout=total]').textContent=fmt(r.body+r.facade+r.drw+r.back+r.fit);
+      window.SMIG.furn = { ok:true, kind: st.kind, h:H, w:W, d:D, shelves: st.shelves, drawers: st.drawers, facade: st.facade, rows: st.rows, back: back,
+        total: r.body+r.facade+r.drw+r.back+r.fit };
+    }
+    ['#f-h','#f-w','#f-d'].forEach(function(id){ $(id).addEventListener('input', calc); });
+    $('#f-back').addEventListener('change', calc);
+    applyKind('wardrobe'); paint(); calc();
+  })();
+  </script>
+  <script>
+  (function(){
+    /* ============ НАСТРОЙКИ ОТКОСОВ (меняются здесь) ============ */
+    var S = {
+      phone: '+79161670349',
+      materialMarkup: 1.6,   // наценка на материал (Игорь)
+      work: 12500,           // работа, ₽/м² (Игорь)
+      price19: 2240,         // шпон 0,6 мм на 19 мм, односторонний, ₽/м² (Игорь, opex-f.ru)
+      gGlue: 4580,           // Г-образный: к обычному откосу + склейка, ₽ за окно (Игорь)
+      price10: 1970,         // шпон односторонний 10 мм (наличник), ₽/м² (Игорь)
+      roundTo: 100,
+      limits: { h:[30,300], l:[30,400], w:[5,80], n:[3,20] }, // см
+      exits: [ {id:'straight', name:'Прямой', hint:'без выхода на стену'},
+               {id:'nal', name:'С наличником', hint:'рамка 10 мм по стене'},
+               {id:'g', name:'Г-образный', hint:'откос с загибом, склейка'} ]
+    };
+    /* ============================================================ */
+    var root = document.getElementById('smig-calc');
+    var $ = function(q){ return root.querySelector(q); };
+    $('[data-scta]').setAttribute('href', 'tel:' + S.phone);
+    var st = { exit:'straight' };
+    var box = $('[data-sgroup=exit]');
+    S.exits.forEach(function(it){
+      var b=document.createElement('button'); b.type='button'; b.className='sm-chip'; b.setAttribute('data-id', it.id);
+      b.innerHTML = it.name + '<small>'+it.hint+'</small>';
+      b.onclick=function(){ st.exit=it.id; paint(); calc(); }; box.appendChild(b);
+    });
+    function paint(){
+      [].forEach.call(box.children, function(c){ c.classList.toggle('on', c.getAttribute('data-id')===st.exit); });
+      $('[data-snal-block]').style.display = st.exit==='nal' ? '' : 'none';
+      $('[data-snal-label]').textContent = st.exit==='g' ? 'Выход на стену' : 'Ширина наличника';
+    }
+    function num(id){ var v=parseFloat(String($(id).value).replace(',','.')); return isFinite(v)&&v>0?v:0; }
+    function fmt(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ') + ' ₽'; }
+    function round(n){ return Math.ceil(n/S.roundTo)*S.roundTo; }
+
+    function sketch(H,L,W,N){
+      var ext = st.exit==='nal' ? N : 0;
+      var totW=L+2*W+2*ext, totH=H+W+ext, sc=Math.min(260/totW, 260/totH);
+      var x0=(320-totW*sc)/2, y0=14, s='<svg viewBox="0 0 320 '+(totH*sc+50)+'" xmlns="http://www.w3.org/2000/svg">';
+      if(ext) s+='<rect x="'+x0+'" y="'+y0+'" width="'+totW*sc+'" height="'+totH*sc+'" fill="'+(st.exit==='g'?'#c9a074':'#b98a5e')+'" stroke="#5b3a22" stroke-width="1.5"/>';
+      var ox=x0+ext*sc, oy=y0+ext*sc, ow=(L+2*W)*sc, oh=(H+W)*sc;
+      s+='<rect x="'+ox+'" y="'+oy+'" width="'+ow+'" height="'+oh+'" fill="#e9d6bd" stroke="#5b3a22" stroke-width="1.5"/>';
+      var wx=ox+W*sc, wy=oy+W*sc, ww=L*sc, wh=H*sc;
+      s+='<line x1="'+ox+'" y1="'+oy+'" x2="'+wx+'" y2="'+wy+'" stroke="#8a5a35"/><line x1="'+(ox+ow)+'" y1="'+oy+'" x2="'+(wx+ww)+'" y2="'+wy+'" stroke="#8a5a35"/>';
+      s+='<rect x="'+wx+'" y="'+wy+'" width="'+ww+'" height="'+wh+'" fill="#dceaf3" stroke="#5b3a22" stroke-width="2"/>';
+      s+='<line x1="'+(wx+ww/2)+'" y1="'+wy+'" x2="'+(wx+ww/2)+'" y2="'+(wy+wh)+'" stroke="#5b3a22" stroke-width="2"/>';
+      s+='<rect x="'+(ox-4)+'" y="'+(wy+wh)+'" width="'+(ow+8)+'" height="7" fill="#8a5a35"/>';
+      s+='<text x="160" y="'+(y0+totH*sc+22)+'" text-anchor="middle" font-size="13" fill="#7a6a5c">окно '+L+' × '+H+' см, откос '+W+' см'+(ext?(st.exit==='g'?', выход ':', наличник ')+N+' см':'')+'</text>';
+      return s+'</svg>';
+    }
+
+    function calc(){
+      var H=num('#s-h'), L=num('#s-l'), W=num('#s-w'), N=num('#s-n'), lim=S.limits, m=[];
+      if(H&&(H<lim.h[0]||H>lim.h[1])) m.push('Высота — от '+lim.h[0]+' до '+lim.h[1]+' см');
+      if(L&&(L<lim.l[0]||L>lim.l[1])) m.push('Ширина окна — от '+lim.l[0]+' до '+lim.l[1]+' см');
+      if(W&&(W<lim.w[0]||W>lim.w[1])) m.push('Ширина откоса — от '+lim.w[0]+' до '+lim.w[1]+' см');
+      if(st.exit!=='straight'&&N&&(N<lim.n[0]||N>lim.n[1])) m.push((st.exit==='g'?'Выход':'Наличник')+' — от '+lim.n[0]+' до '+lim.n[1]+' см');
+      var err=$('[data-serr]'); err.textContent=m.join('. '); err.style.display=m.length?'block':'none';
+      $('[data-ssketch]').innerHTML=(H&&L&&W)?sketch(H,L,W,N):'';
+      var needN = st.exit==='nal';
+      window.SMIG = window.SMIG || {};
+      window.SMIG.slope = { ok:false };
+      if(!(H&&L&&W)||(needN&&!N)||m.length){ ['slope','extra','total'].forEach(function(k){ $('[data-sout='+k+']').textContent='—'; }); $('[data-sline=extra]').style.display=needN?'':'none'; return; }
+      var h=H/100, l=L/100, w=W/100, n=N/100;
+      var run = 2*h + l;                               // длина откосов: 2 боковых + верхний
+      var slope = round(run*w*(S.price19*S.materialMarkup + S.work));
+      var extra = 0;
+      if(needN){
+        var runN = 2*(h+w+n) + (l+2*w+2*n);            // наружный периметр (П-образная рамка)
+        extra = round(runN*n*(S.price10*S.materialMarkup + S.work));
+      } else if(st.exit==='g'){ extra = S.gGlue; }
+      $('[data-sout=slope]').textContent=fmt(slope);
+      $('[data-sline=extra]').style.display=st.exit!=='straight'?'':'none';
+      $('[data-sout-label=extra]').textContent = st.exit==='g' ? 'Склейка (Г-образный)' : 'Наличник';
+      $('[data-sout=extra]').textContent=extra?fmt(extra):'—';
+      $('[data-sout=total]').textContent=fmt(slope+extra);
+      window.SMIG.slope = { ok:true, h:H, l:L, w:W, n:N, exit: st.exit, total: slope+extra };
+    }
+    ['#s-h','#s-l','#s-w','#s-n'].forEach(function(id){ $(id).addEventListener('input', calc); });
+    paint(); calc();
+  })();
+  </script>
+</div>
+
+
+<!-- ===================== СМЕТА (как Excel-смета Игоря) ===================== -->
+<div id="smig-smeta">
+<style>
+  #smig-smeta{--wood:#5b3a22;--beige:#c8b987;--gold:#bfa039;--line:#e3d6c4;--muted:#7a6a5c;max-width:1400px;margin:28px auto 0;color:#2b211a;box-sizing:border-box}
+  #smig-smeta *{box-sizing:border-box}
+  #smig-smeta .ss-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
+  #smig-smeta h2{margin:0 0 12px;color:var(--wood);font-size:22px}
+  #smig-smeta label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+  #smig-smeta input{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;width:100%}
+  #smig-smeta .ss-f{flex:1;min-width:200px}
+  #smig-smeta .ss-f.sm{flex:0 0 160px;min-width:140px}
+  #smig-smeta button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff;padding:9px 14px;color:var(--wood)}
+  #smig-smeta button.main{background:var(--wood);border-color:var(--wood);color:#fff;font-weight:600}
+  #smig-smeta .ss-box{overflow:auto;border:1px solid var(--line);border-radius:14px;padding:12px;background:#fff}
+  #smig-smeta .ss-empty{color:var(--muted);padding:18px;text-align:center}
+  #smig-smeta table{border-collapse:collapse;font-family:"Times New Roman",Times,serif;font-size:14px;min-width:1150px;width:100%}
+  #smig-smeta td,#smig-smeta th{border:1px solid #444;padding:4px 6px;vertical-align:middle}
+  #smig-smeta tr.ss-logo td{border:0;height:84px}
+  #smig-smeta tr.ss-logo img{height:76px}
+  #smig-smeta tr.ss-cli td{border:0;font-weight:700;font-size:16px;height:40px}
+  #smig-smeta th{background:var(--beige);font-weight:700;text-align:center;font-size:13px;white-space:pre-line}
+  #smig-smeta .g{background:var(--gold);font-weight:700}
+  #smig-smeta td.n{text-align:right;white-space:nowrap;min-width:70px}
+  #smig-smeta td.n input{border:0;border-bottom:1px dashed #bbb;border-radius:0;padding:2px;text-align:right;font:inherit;width:90px;background:transparent}
+  #smig-smeta td.nm{min-width:380px}
+  #smig-smeta td.nm textarea{width:100%;border:0;font:inherit;resize:vertical;min-height:38px;background:transparent}
+  #smig-smeta td.x{border:0;width:26px}
+  #smig-smeta td.x button{border:0;padding:0 4px;color:#a8432b;font-size:18px;background:transparent}
+  #smig-smeta tr.tot td{font-weight:700;height:34px}
+  @media print{
+    @page{size:A4 landscape;margin:8mm}
+    body{padding:0!important}
+    #smig-calc,#smig-smeta .ss-bar,#smig-smeta h2,#smig-smeta .ss-note,#smig-smeta td.x{display:none!important}
+    #smig-smeta{margin:0;max-width:none}
+    #smig-smeta .ss-box{border:0;padding:0;overflow:visible}
+    #smig-smeta table{min-width:0;font-size:11px}
+    #smig-smeta td.n input,#smig-smeta td.nm textarea{border:0}
+    #smig-smeta th,#smig-smeta .g{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+  <h2>Смета</h2>
+  <div class="ss-bar">
+    <div class="ss-f"><label>Заказчик</label><input id="ss-client" placeholder="Имя клиента"></div>
+    <div class="ss-f"><label>Материал</label><input id="ss-mat" placeholder="заполнится сам"></div>
+    <div class="ss-f sm"><label>Доставка, ₽</label><input id="ss-deliv" type="number" value="5500"></div>
+    <button class="main" id="ss-xlsx">Скачать Excel</button>
+    <button id="ss-print">Печать / PDF</button>
+    <button id="ss-clear">Очистить смету</button>
+  </div>
+  <div class="ss-box" id="ss-sheet"></div>
+  <p class="ss-note" style="font-size:13px;color:#7a6a5c">Наименования и суммы в таблице можно поправить вручную. Смета сохраняется в этом браузере, пока не нажмёте «Очистить смету».</p>
+</div>
+
+<script>
+(function(){
+'use strict';
+var LOGO = 'data:image/jpeg;base64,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';
+var KEY = 'smig-smeta-v1';
+function lsGet(){ try{ var v = localStorage.getItem(KEY); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function lsSet(v){ try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} }
+var S = lsGet() || { client:'', mat:'', matAuto:true, deliv:5500, items:[] };
+var calcRoot = document.getElementById('smig-calc');
+function fixv(k){ var el = calcRoot.querySelector('[data-fix='+k+']'); var v = el ? parseFloat(String(el.value).replace(',','.')) : 0; return isFinite(v) ? v : 0; }
+function num(v){ var x = parseFloat(String(v==null?'':v).replace(/\s/g,'').replace(',','.')); return isFinite(x) ? x : 0; }
+function fmt(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function mm(cm){ return Math.round(cm*10); }
+
+/* порода шпона для мебели и откосов */
+var SPC = [['Ясень','Ясень'],['Дуб','Дуб'],['Лиственница','Лиственница']], sp = { furn:'Ясень', slope:'Ясень' };
+[['furn','[data-fsp]'],['slope','[data-ssp]']].forEach(function(x){
+  var box = calcRoot.querySelector(x[1]); if (!box) return;
+  SPC.forEach(function(o){ var b = document.createElement('button'); b.type='button'; b.className='sm-chip'+(o[0]===sp[x[0]]?' on':''); b.textContent=o[1];
+    b.onclick = function(){ sp[x[0]] = o[0]; [].forEach.call(box.children, function(c){ c.classList.toggle('on', c===b); }); }; box.appendChild(b); });
+});
+
+/* «Добавить в смету» */
+function flash(btn, text){ var n = btn.nextElementSibling; if (!n || !n.classList.contains('sm-added')){ n = document.createElement('div'); n.className='sm-added'; btn.parentNode.insertBefore(n, btn.nextSibling); } n.textContent = text; setTimeout(function(){ n.textContent=''; }, 3000); }
+function add(kind, btn){
+  var D = window.SMIG && window.SMIG[kind];
+  if (!D || !D.ok){ flash(btn, 'Сначала заполните размеры — расчёт пустой'); return; }
+  var rows = [];
+  if (kind==='sill'){
+    var typeTxt = D.type==='spliced' ? 'сращенной склейки' : 'цельноламельный';
+    var mill = fixv('sillMill');
+    rows.push({ sp:D.matName, kind:'Пдк', name:'Подоконник из дерева '+D.matName+', '+typeTxt+', '+D.thick+'-'+mm(D.dep)+'-'+mm(D.len)+'мм'+(mill?', фрезеровка':'')+(D.joint?', из двух частей (шип-паз)':'')+', покрытие Saicos',
+      C:D.sill+D.joint, D:mill, E:0, H:fixv('sillInstall'), J:0 });
+    if (D.hasScreen){
+      var what = D.screenType==='veneer' ? 'из натурального шпона' : D.screenType==='rails' ? 'из реек, '+D.matName : 'из планок, '+D.matName;
+      rows.push({ sp:D.matName, kind:'Экр', veneer: D.screenType==='veneer', name:'Экран на батарею '+what+', фрезеровка, 20-'+mm(D.h)+'-'+mm(D.len)+'мм, покрытие Saicos',
+        C:D.screen, D:0, E:fixv('scrSupports'), H:fixv('scrInstall'), J:fixv('scrMagnets') });
+    }
+  } else if (kind==='furn'){
+    var fn = D.facade==='none' ? 'без фасадов' : D.facade==='panel' ? 'фасады с филёнкой' : 'фасады ровные';
+    var title = D.kind==='tumba' ? 'Тумба' : (D.facade==='none' ? 'Стеллаж' : 'Шкаф');
+    rows.push({ sp:sp.furn, kind:title, veneer:true, name:title+' из МДФ, шпон '+sp.furn+', '+mm(D.h)+'-'+mm(D.w)+'-'+mm(D.d)+'мм, полок '+D.shelves+(D.drawers?', ящиков '+D.drawers:'')+', '+fn+(D.back?', задняя стенка':'')+', покрытие Saicos',
+      C:D.total, D:0, E:0, H:fixv('furnInstall'), J:0 });
+  } else if (kind==='slope'){
+    var en = D.exit==='nal' ? 'с наличником '+mm(D.n)+'мм' : D.exit==='g' ? 'Г-образные' : 'прямые';
+    rows.push({ sp:sp.slope, kind:'Откосы', veneer:true, name:'Откосы из шпона '+sp.slope+', '+en+', окно '+mm(D.l)+'×'+mm(D.h)+'мм, ширина откоса '+mm(D.w)+'мм, покрытие Saicos',
+      C:D.total, D:0, E:0, H:fixv('slopeInstall'), J:0 });
+  }
+  rows.forEach(function(r){ S.items.push(r); });
+  save(); render();
+  flash(btn, 'Добавлено в смету: '+rows.length+' '+(rows.length>1?'строки':'строка')+' ↓');
+}
+[].forEach.call(calcRoot.querySelectorAll('[data-add]'), function(b){ b.onclick = function(){ add(b.getAttribute('data-add'), b); }; });
+
+/* расчёт итогов */
+function autoMat(){
+  var s = [], v = false;
+  S.items.forEach(function(r){ if (r.sp && s.indexOf(r.sp)<0) s.push(r.sp); if (r.veneer) v = true; });
+  return s.length ? 'Натуральный '+s.join(', ')+(v?', шпон':'') : '';
+}
+function totals(){
+  var G=0, M=0;
+  S.items.forEach(function(r){ r.G = num(r.C)+num(r.D)+num(r.E); r.M = num(r.H)+num(r.J); G+=r.G; M+=r.M; });
+  M += num(S.deliv);
+  var t = G+M, adv = t*60/100;
+  return { G:G, M:M, total:t, adv:adv, rest:t-adv };
+}
+var HEAD = ['Наименование','Производство\nШлифование\n Покраска 4 слоя','Фрезеровка над батареей для конвекции теплого воздуха','Боковые опоры из массива для жесткости ','','Итог (изготовление)','Установка и подгонка','','Магниты','','Доставка ','Установка/Доставка'];
+function save(){ lsSet(S); }
+var box = document.getElementById('ss-sheet');
+function render(){
+  if (S.matAuto) S.mat = autoMat();
+  var mi = document.getElementById('ss-mat'); if (document.activeElement !== mi) mi.value = S.mat;
+  document.getElementById('ss-client').value = S.client;
+  document.getElementById('ss-deliv').value = S.deliv;
+  var T = totals();
+  if (!S.items.length){ box.innerHTML = '<div class="ss-empty">Смета пока пустая. Посчитайте изделие выше и нажмите «Добавить в смету».</div>'; return; }
+  function ni(i,k,v){ return '<td class="n"><input data-i="'+i+'" data-k="'+k+'" value="'+(v?Math.round(v):0)+'"></td>'; }
+  function z(){ return '<td class="n">0</td>'; }
+  var h = '<table><tr class="ss-logo"><td class="x"></td><td colspan="12"><img src="'+LOGO+'" alt=""></td></tr>';
+  h += '<tr class="ss-cli"><td class="x"></td><td>Заказчик: '+esc(S.client)+'</td><td colspan="2" style="text-align:right">Материал:</td><td colspan="9">'+esc(S.mat)+'</td></tr>';
+  h += '<tr><td class="x"></td>'+HEAD.map(function(t,i){ return '<th'+(i===5||i===11?' class="g"':'')+'>'+esc(t)+'</th>'; }).join('')+'</tr>';
+  S.items.forEach(function(r,i){
+    h += '<tr><td class="x"><button data-del="'+i+'" title="Удалить строку">×</button></td><td class="nm"><textarea data-i="'+i+'" data-k="name" rows="2">'+esc(r.name)+'</textarea></td>'
+      + ni(i,'C',r.C)+ni(i,'D',r.D)+ni(i,'E',r.E)+z()+'<td class="n g">'+fmt(r.G)+'</td>'+ni(i,'H',r.H)+z()+ni(i,'J',r.J)+z()+z()+'<td class="n g">'+fmt(r.M)+'</td></tr>';
+  });
+  var dl = num(S.deliv);
+  h += '<tr><td class="x"></td><td class="nm"></td>'+z()+z()+z()+z()+'<td class="n g">0</td>'+z()+z()+z()+z()+'<td class="n">'+fmt(dl)+'</td><td class="n g">'+fmt(dl)+'</td></tr>';
+  h += '<tr class="tot"><td class="x"></td><td>ОБЩИЙ ИТОГ</td><td class="n">'+fmt(T.total)+' ₽</td><td colspan="3"></td><td class="n g">'+fmt(T.G)+' ₽</td><td colspan="5"></td><td class="n g">'+fmt(T.M)+' ₽</td></tr>';
+  h += '<tr class="tot"><td class="x"></td><td>Аванс</td><td class="n">'+fmt(T.adv)+' ₽</td></tr>';
+  h += '<tr class="tot"><td class="x"></td><td>Остаток</td><td class="n">'+fmt(T.rest)+' ₽</td></tr></table>';
+  box.innerHTML = h;
+}
+box.addEventListener('change', function(e){
+  var t = e.target, i = t.getAttribute('data-i'), k = t.getAttribute('data-k'); if (i==null) return;
+  S.items[+i][k] = k==='name' ? t.value : num(t.value); save(); render();
+});
+box.addEventListener('click', function(e){
+  var d = e.target.getAttribute('data-del'); if (d==null) return;
+  S.items.splice(+d, 1); save(); render();
+});
+document.getElementById('ss-client').oninput = function(){ S.client = this.value; save(); render(); };
+document.getElementById('ss-deliv').onchange = function(){ S.deliv = num(this.value); save(); render(); };
+document.getElementById('ss-mat').oninput = function(){ S.mat = this.value; S.matAuto = !this.value; save(); render(); };
+document.getElementById('ss-clear').onclick = function(){ if (confirm('Очистить смету?')){ S = { client:'', mat:'', matAuto:true, deliv:5500, items:[] }; save(); render(); } };
+document.getElementById('ss-print').onclick = function(){ window.print(); };
+
+/* ---------- Excel (.xlsx) без интернета ---------- */
+var CRC = (function(){ var t = new Uint32Array(256); for (var n=0;n<256;n++){ var c=n; for (var k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(b){ var c = 0xFFFFFFFF; for (var i=0;i<b.length;i++) c = CRC[(c^b[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+function u8(s){ return new TextEncoder().encode(s); }
+function zip(files){
+  var parts = [], central = [], off = 0;
+  function w16(a,v){ a.push(v&255,(v>>>8)&255); } function w32(a,v){ a.push(v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255); }
+  files.forEach(function(f){
+    var name = u8(f.name), data = f.data, crc = crc32(data), h = [];
+    w32(h,0x04034b50); w16(h,20); w16(h,0x0800); w16(h,0); w16(h,0); w16(h,0x21); w32(h,crc); w32(h,data.length); w32(h,data.length); w16(h,name.length); w16(h,0);
+    parts.push(new Uint8Array(h), name, data);
+    var c = []; w32(c,0x02014b50); w16(c,20); w16(c,20); w16(c,0x0800); w16(c,0); w16(c,0); w16(c,0x21); w32(c,crc); w32(c,data.length); w32(c,data.length); w16(c,name.length); w16(c,0); w16(c,0); w16(c,0); w16(c,0); w32(c,0); w32(c,off);
+    central.push(new Uint8Array(c), name);
+    off += h.length + name.length + data.length;
+  });
+  var cs = 0; central.forEach(function(x){ cs += x.length; });
+  var e = []; w32(e,0x06054b50); w16(e,0); w16(e,0); w16(e,files.length); w16(e,files.length); w32(e,cs); w32(e,off); w16(e,0);
+  return new Blob(parts.concat(central, [new Uint8Array(e)]), { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+}
+function xe(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function b64bytes(d){ var b = atob(d.split(',')[1]), a = new Uint8Array(b.length); for (var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return a; }
+function buildXlsx(){
+  var T = totals();
+  var styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+   + '<numFmts count="1"><numFmt numFmtId="165" formatCode="#,##0.00&quot; ₽&quot;"/></numFmts>'
+   + '<fonts count="4"><font><sz val="12"/><name val="Times New Roman"/><family val="1"/><charset val="204"/></font><font><b/><sz val="12"/><name val="Times New Roman"/><family val="1"/><charset val="204"/></font><font><b/><sz val="14"/><name val="Times New Roman"/><family val="1"/><charset val="204"/></font><font><b/><sz val="11"/><name val="Times New Roman"/><family val="1"/><charset val="204"/></font></fonts>'
+   + '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC8B987"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFBFA039"/><bgColor indexed="64"/></patternFill></fill></fills>'
+   + '<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color indexed="64"/></left><right style="thin"><color indexed="64"/></right><top style="thin"><color indexed="64"/></top><bottom style="thin"><color indexed="64"/></bottom><diagonal/></border></borders>'
+   + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9">'
+   + '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+   + '<xf numFmtId="0" fontId="3" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+   + '<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>'
+   + '<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+   + '<xf numFmtId="165" fontId="1" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+   + '<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+   + '<xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+   + '<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+   + '<xf numFmtId="165" fontId="1" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+   + '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  var COLS = 'ABCDEFGHIJKLM', rowsX = [];
+  function str(ref,v,s){ return '<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+xe(v)+'</t></is></c>'; }
+  function nm(ref,v,s){ return '<c r="'+ref+'" s="'+s+'"><v>'+(Math.round(+v)||0)+'</v></c>'; }
+  function fo(ref,f,v,s){ return '<c r="'+ref+'" s="'+s+'"><f>'+xe(f)+'</f><v>'+(+v||0)+'</v></c>'; }
+  function row(r,ht,cells){ rowsX.push('<row r="'+r+'" ht="'+ht+'" customHeight="1">'+cells.join('')+'</row>'); }
+  row(1, 88.5, []);
+  row(2, 45, [str('B2','Заказчик: '+S.client,7), str('D2','Материал:',7), str('E2',S.mat,7)]);
+  row(3, 67.2, HEAD.map(function(t,i){ return str(COLS[i+1]+'3', t, (i===5||i===11)?6:1); }));
+  var r = 4, first = 4;
+  S.items.forEach(function(it){
+    row(r, 30, [str('B'+r,it.name,2), nm('C'+r,it.C,3), nm('D'+r,it.D,3), nm('E'+r,it.E,3), nm('F'+r,0,3), fo('G'+r,'SUM(C'+r+':F'+r+')',it.G,4),
+      nm('H'+r,it.H,3), nm('I'+r,0,3), nm('J'+r,it.J,3), nm('K'+r,0,3), nm('L'+r,0,3), fo('M'+r,'SUM(H'+r+':L'+r+')',it.M,4)]);
+    r++;
+  });
+  var dl = num(S.deliv);
+  row(r, 30, [str('B'+r,'',2), nm('C'+r,0,3), nm('D'+r,0,3), nm('E'+r,0,3), nm('F'+r,0,3), fo('G'+r,'SUM(C'+r+':F'+r+')',0,4),
+    nm('H'+r,0,3), nm('I'+r,0,3), nm('J'+r,0,3), nm('K'+r,0,3), nm('L'+r,dl,3), fo('M'+r,'SUM(H'+r+':L'+r+')',dl,4)]);
+  var last = r; r++; var tr = r;
+  row(r, 30, [str('B'+r,'ОБЩИЙ ИТОГ',5), fo('C'+r,'SUM(G'+r+'+M'+r+')',T.total,8), fo('G'+r,'SUM(G'+first+':G'+last+')',T.G,4), fo('M'+r,'SUM(M'+first+':M'+last+')',T.M,4)]); r++;
+  row(r, 30, [str('B'+r,'Аванс',5), fo('C'+r,'C'+tr+'*60/100',T.adv,8)]); r++;
+  row(r, 31.2, [str('B'+r,'Остаток',5), fo('C'+r,'C'+tr+'-C'+(tr+1),T.rest,8)]);
+  var widths = [3.2,70.8,25.7,23.2,16.2,16.2,28.2,26.5,17.8,14.5,20.7,20.7,23.7];
+  var cols = '<cols>'+widths.map(function(w,i){ return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'; }).join('')+'</cols>';
+  var X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  var sheet = X+'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+   + '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" zoomScale="80" zoomScaleNormal="80"/></sheetViews><sheetFormatPr defaultRowHeight="15"/>'+cols
+   + '<sheetData>'+rowsX.join('')+'</sheetData><pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/><drawing r:id="rId1"/></worksheet>';
+  var L = 1028700;
+  var drawing = X+'<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+   + '<xdr:oneCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>101600</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>101600</xdr:rowOff></xdr:from><xdr:ext cx="'+L+'" cy="'+L+'"/>'
+   + '<xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Logo"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+L+'" cy="'+L+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>';
+  var files = [
+    ['[Content_Types].xml', X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>'],
+    ['_rels/.rels', X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Смета" sheetId="1" r:id="rId1"/></sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>'],
+    ['xl/_rels/workbook.xml.rels', X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml', styles],
+    ['xl/worksheets/sheet1.xml', sheet],
+    ['xl/worksheets/_rels/sheet1.xml.rels', X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>'],
+    ['xl/drawings/drawing1.xml', drawing],
+    ['xl/drawings/_rels/drawing1.xml.rels', X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.jpeg"/></Relationships>']
+  ].map(function(f){ return { name:f[0], data:u8(f[1]) }; });
+  files.push({ name:'xl/media/image1.jpeg', data:b64bytes(LOGO) });
+  return zip(files);
+}
+function fileName(){
+  var k = [], s = [];
+  S.items.forEach(function(r){ if (r.kind && k.indexOf(r.kind)<0) k.push(r.kind); if (r.sp && s.indexOf(r.sp)<0) s.push(r.sp); });
+  return ['СМЕТА', (S.client||'клиент').trim()].concat(k, s).join('_').replace(/[\\\/:*?"<>|]+/g,'') + '.xlsx';
+}
+document.getElementById('ss-xlsx').onclick = function(){
+  if (!S.items.length){ alert('Смета пустая'); return; }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(buildXlsx()); a.download = fileName();
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+};
+window.__smeta = { buildXlsx: buildXlsx, fileName: fileName, S: function(){ return S; } };
+render();
+})();
+</script>
+
+</body></html>
